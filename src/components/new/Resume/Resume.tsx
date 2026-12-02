@@ -18,7 +18,7 @@ export const AWS: React.FC<ResumeProps> = ({ isOpen, onClose, focusToken }) => {
             contentClassName="resume-body"
         >
             <div className="pdf-wrap">
-                <embed src="/Resume.pdf?v=20261129" type="application/pdf" />
+                <embed src="/Resume.pdf?v=20261202" type="application/pdf" />
             </div>
         </AppFrame>
     );
