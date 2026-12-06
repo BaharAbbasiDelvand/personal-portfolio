@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useDrop } from "react-dnd";
+import { Trash2, Share, Tag, Settings } from "lucide-react";
 import Apps from "../Apps/Apps";
 import { AboutMeApp } from "../about-me/AboutMeApp";
 import AWS from "../AWS/AWS";
@@ -241,6 +242,11 @@ function DesktopContent() {
 
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+    const [iconMenu, setIconMenu] = useState<{
+        x: number;
+        y: number;
+        id: string;
+    } | null>(null);
     const [openSub, setOpenSub] = useState<string | null>(null);
     const [marquee, setMarquee] = useState<{
         x: number;
@@ -365,13 +371,31 @@ function DesktopContent() {
         setOpenSub(null);
     };
 
+    const openIconMenu = (id: string, e: React.MouseEvent) => {
+        setMenu(null);
+        setOpenSub(null);
+        handleSelect(id, false);
+        const menuW = 300;
+        const menuH = 540;
+        const x = Math.max(
+            8,
+            Math.min(e.clientX, window.innerWidth - menuW - 8)
+        );
+        const y = Math.max(
+            8,
+            Math.min(e.clientY, window.innerHeight - menuH - 8)
+        );
+        setIconMenu({ x, y, id });
+    };
+
     const closeMenu = () => {
         setMenu(null);
+        setIconMenu(null);
         setOpenSub(null);
     };
 
     React.useEffect(() => {
-        if (!menu) return;
+        if (!menu && !iconMenu) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") closeMenu();
         };
@@ -381,7 +405,7 @@ function DesktopContent() {
             window.removeEventListener("keydown", onKey);
             window.removeEventListener("resize", closeMenu);
         };
-    }, [menu]);
+    }, [menu, iconMenu]);
 
     const desktopGridSpots = () => {
         const cols = [25, 115, 205, 295, 385, 475];
@@ -510,6 +534,7 @@ function DesktopContent() {
                                     ? moveToTrash
                                     : undefined
                             }
+                            onContextMenu={openIconMenu}
                         />
                     ))}
                 {marquee && (
@@ -836,6 +861,203 @@ function DesktopContent() {
                                         onClick={closeMenu}
                                     >
                                         Add Sketch
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+            {iconMenu && (
+                <div
+                    className="ctx-backdrop"
+                    onMouseDown={closeMenu}
+                    onContextMenu={(e) => {
+                        e.preventDefault();
+                        closeMenu();
+                    }}
+                >
+                    <div
+                        className="ctx-menu"
+                        style={{ left: iconMenu.x, top: iconMenu.y }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }}
+                    >
+                        <button
+                            className="ctx-item"
+                            onClick={() => {
+                                handleAppClick(iconMenu.id);
+                                closeMenu();
+                            }}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Open
+                        </button>
+                        <div
+                            className="ctx-sub"
+                            onMouseEnter={() => setOpenSub("openwith")}
+                        >
+                            <button className="ctx-item ctx-has-sub">
+                                <span>Open With</span>
+                                <span className="ctx-arrow">›</span>
+                            </button>
+                            {openSub === "openwith" && (
+                                <div className="ctx-menu ctx-submenu">
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            handleAppClick(iconMenu.id);
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Preview
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        App Store…
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        <div className="ctx-divider" />
+                        <button
+                            className="ctx-item ctx-icon-row"
+                            onClick={() => {
+                                moveToTrash(iconMenu.id);
+                                closeMenu();
+                            }}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            <Trash2 className="ctx-glyph" size={15} />
+                            <span>Move to Trash</span>
+                        </button>
+                        <div className="ctx-divider" />
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Get Info
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Rename
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Compress “
+                            {apps.find((a) => a.id === iconMenu.id)?.title}”
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Duplicate
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Make Alias
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={() => {
+                                handleAppClick(iconMenu.id);
+                                closeMenu();
+                            }}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Quick Look
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Copy
+                        </button>
+                        <div className="ctx-divider" />
+                        <button
+                            className="ctx-item ctx-icon-row"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            <Share className="ctx-glyph" size={15} />
+                            <span>Share…</span>
+                        </button>
+                        <div className="ctx-divider" />
+                        <div
+                            className="ctx-tags"
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            {[
+                                "#ff5f57",
+                                "#febc2e",
+                                "#ffd60a",
+                                "#28c840",
+                                "#0a84ff",
+                                "#bf5af2",
+                                "#8e8e93",
+                            ].map((c) => (
+                                <button
+                                    key={c}
+                                    className="ctx-dot"
+                                    style={{ background: c }}
+                                    onClick={closeMenu}
+                                />
+                            ))}
+                        </div>
+                        <button
+                            className="ctx-item ctx-icon-row"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            <Tag className="ctx-glyph" size={15} />
+                            <span>Tags…</span>
+                        </button>
+                        <div className="ctx-divider" />
+                        <div
+                            className="ctx-sub"
+                            onMouseEnter={() => setOpenSub("quick")}
+                        >
+                            <button className="ctx-item ctx-has-sub ctx-icon-row">
+                                <Settings className="ctx-glyph" size={15} />
+                                <span className="ctx-grow">Quick Actions</span>
+                                <span className="ctx-arrow">›</span>
+                            </button>
+                            {openSub === "quick" && (
+                                <div className="ctx-menu ctx-submenu">
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Rotate Left
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Markup
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Create PDF
                                     </button>
                                 </div>
                             )}

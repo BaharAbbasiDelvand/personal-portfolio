@@ -115,6 +115,45 @@
     opacity: 0.8;
 }
 
+.ctx-icon-row {
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+.ctx-glyph {
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+.ctx-item:hover .ctx-glyph {
+    opacity: 1;
+}
+
+.ctx-grow {
+    flex: 1 1 auto;
+}
+
+.ctx-tags {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 8px;
+}
+
+.ctx-dot {
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    border-radius: 50%;
+    border: 0.5px solid rgba(0, 0, 0, 0.18);
+    cursor: default;
+    transition: transform 0.08s ease;
+}
+
+.ctx-dot:hover {
+    transform: scale(1.18);
+}
+
 @media (max-width: 640px) {
     .desktop-surface {
         display: flex;

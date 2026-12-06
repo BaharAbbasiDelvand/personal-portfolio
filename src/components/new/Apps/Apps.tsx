@@ -12,6 +12,7 @@ interface AppsProps {
     onSelect?: (id: string, additive: boolean) => void;
     variant?: "desktop" | "folder";
     onDropApp?: (draggedId: string) => void;
+    onContextMenu?: (id: string, e: React.MouseEvent) => void;
 }
 
 const Apps: React.FC<AppsProps> = ({
@@ -24,6 +25,7 @@ const Apps: React.FC<AppsProps> = ({
     onSelect,
     variant = "desktop",
     onDropApp,
+    onContextMenu,
 }) => {
     const [{ isDragging }, dragRef] = useDrag(
         () => ({
@@ -90,7 +92,14 @@ const Apps: React.FC<AppsProps> = ({
             onMouseDown={(e) => {
                 if (isFolderVariant) return;
                 e.stopPropagation();
+                if (e.button === 2) return;
                 onSelect?.(id, e.shiftKey || e.metaKey);
+            }}
+            onContextMenu={(e) => {
+                if (!onContextMenu) return;
+                e.preventDefault();
+                e.stopPropagation();
+                onContextMenu(id, e);
             }}
         >
             <button
