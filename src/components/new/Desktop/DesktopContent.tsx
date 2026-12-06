@@ -240,6 +240,8 @@ function DesktopContent() {
     const moveToView = (draggedId: string) => moveSelectedTo(draggedId, finderView);
 
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+    const [openSub, setOpenSub] = useState<string | null>(null);
     const [marquee, setMarquee] = useState<{
         x: number;
         y: number;
@@ -346,6 +348,89 @@ function DesktopContent() {
         return { x, y };
     };
 
+    const openMenu = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const menuW = 300;
+        const menuH = 430;
+        const x = Math.max(
+            8,
+            Math.min(e.clientX, window.innerWidth - menuW - 8)
+        );
+        const y = Math.max(
+            8,
+            Math.min(e.clientY, window.innerHeight - menuH - 8)
+        );
+        setMenu({ x, y });
+        setOpenSub(null);
+    };
+
+    const closeMenu = () => {
+        setMenu(null);
+        setOpenSub(null);
+    };
+
+    React.useEffect(() => {
+        if (!menu) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") closeMenu();
+        };
+        window.addEventListener("keydown", onKey);
+        window.addEventListener("resize", closeMenu);
+        return () => {
+            window.removeEventListener("keydown", onKey);
+            window.removeEventListener("resize", closeMenu);
+        };
+    }, [menu]);
+
+    const desktopGridSpots = () => {
+        const cols = [25, 115, 205, 295, 385, 475];
+        const maxY = Math.max(360, window.innerHeight - 160);
+        const spots: { x: number; y: number }[] = [];
+        for (const x of cols) {
+            for (let y = 40; y <= maxY; y += 80) spots.push({ x, y });
+        }
+        return spots;
+    };
+
+    const repositionDesktop = (orderedIds: string[]) => {
+        const spots = desktopGridSpots();
+        const byId: Record<string, { x: number; y: number }> = {};
+        orderedIds.forEach((id, i) => {
+            if (spots[i]) byId[id] = spots[i];
+        });
+        setApps((prev) =>
+            prev.map((app) =>
+                app.location === "desktop" && byId[app.id]
+                    ? { ...app, position: byId[app.id] }
+                    : app
+            )
+        );
+    };
+
+    const cleanUp = () => {
+        const ordered = apps
+            .filter((app) => app.location === "desktop")
+            .sort(
+                (a, b) =>
+                    a.position.x - b.position.x || a.position.y - b.position.y
+            )
+            .map((app) => app.id);
+        repositionDesktop(ordered);
+    };
+
+    const sortBy = (key: "name" | "kind" | "date") => {
+        const base = apps.filter((app) => app.location === "desktop");
+        const ordered = [...base]
+            .sort((a, b) => {
+                if (key === "name") return a.title.localeCompare(b.title);
+                if (key === "kind") return a.id.localeCompare(b.id);
+                return 0;
+            })
+            .map((app) => app.id);
+        repositionDesktop(ordered);
+    };
+
     const [, dropRef] = useDrop(
         () => ({
             accept: "APP_ICON",
@@ -402,6 +487,7 @@ function DesktopContent() {
                 containerRef.current = node;
             }}
             onMouseDown={onDesktopMouseDown}
+            onContextMenu={openMenu}
         >
             <div className="wallpaper" />
             <div className="desktop-surface">
@@ -526,6 +612,237 @@ function DesktopContent() {
                         />
                     ))}
             </div>
+            {menu && (
+                <div
+                    className="ctx-backdrop"
+                    onMouseDown={closeMenu}
+                    onContextMenu={openMenu}
+                >
+                    <div
+                        className="ctx-menu"
+                        style={{ left: menu.x, top: menu.y }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }}
+                    >
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            New Folder
+                        </button>
+                        <button
+                            className="ctx-item ctx-disabled"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Paste Item
+                        </button>
+                        <div className="ctx-divider" />
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Get Info
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Change Wallpaper…
+                        </button>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Edit Widgets…
+                        </button>
+                        <div className="ctx-divider" />
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Use Stacks
+                        </button>
+                        <div
+                            className="ctx-sub"
+                            onMouseEnter={() => setOpenSub("sort")}
+                        >
+                            <button className="ctx-item ctx-has-sub">
+                                <span>Sort By</span>
+                                <span className="ctx-arrow">›</span>
+                            </button>
+                            {openSub === "sort" && (
+                                <div className="ctx-menu ctx-submenu">
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        None
+                                    </button>
+                                    <div className="ctx-divider" />
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            sortBy("name");
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Name
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            sortBy("kind");
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Kind
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            sortBy("date");
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Date Added
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Size
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Tags
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        <button
+                            className="ctx-item"
+                            onClick={() => {
+                                cleanUp();
+                                closeMenu();
+                            }}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Clean Up
+                        </button>
+                        <div
+                            className="ctx-sub"
+                            onMouseEnter={() => setOpenSub("cleanby")}
+                        >
+                            <button className="ctx-item ctx-has-sub">
+                                <span>Clean Up By</span>
+                                <span className="ctx-arrow">›</span>
+                            </button>
+                            {openSub === "cleanby" && (
+                                <div className="ctx-menu ctx-submenu">
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            sortBy("name");
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Name
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            sortBy("kind");
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Kind
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            cleanUp();
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Date Added
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            cleanUp();
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Size
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={() => {
+                                            cleanUp();
+                                            closeMenu();
+                                        }}
+                                    >
+                                        Tags
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                        <button
+                            className="ctx-item"
+                            onClick={closeMenu}
+                            onMouseEnter={() => setOpenSub(null)}
+                        >
+                            Show View Options
+                        </button>
+                        <div className="ctx-divider" />
+                        <div
+                            className="ctx-sub"
+                            onMouseEnter={() => setOpenSub("import")}
+                        >
+                            <button className="ctx-item ctx-has-sub">
+                                <span className="ctx-import">
+                                    <span className="ctx-phone">􀟜</span>
+                                    Import from iPhone or iPad
+                                </span>
+                                <span className="ctx-arrow">›</span>
+                            </button>
+                            {openSub === "import" && (
+                                <div className="ctx-menu ctx-submenu">
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Take Photo
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Scan Documents
+                                    </button>
+                                    <button
+                                        className="ctx-item"
+                                        onClick={closeMenu}
+                                    >
+                                        Add Sketch
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
