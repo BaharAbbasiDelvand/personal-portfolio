@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useDrop } from "react-dnd";
-import { Trash2, Share, Tag, Settings } from "lucide-react";
+import { Trash2, Share, Tag, Settings, Smartphone } from "lucide-react";
 import Apps from "../Apps/Apps";
 import { AboutMeApp } from "../about-me/AboutMeApp";
 import AWS from "../AWS/AWS";
@@ -376,7 +376,7 @@ function DesktopContent() {
         setOpenSub(null);
         handleSelect(id, false);
         const menuW = 300;
-        const menuH = 540;
+        const menuH = id === "folder" ? 720 : 540;
         const x = Math.max(
             8,
             Math.min(e.clientX, window.innerWidth - menuW - 8)
@@ -896,34 +896,44 @@ function DesktopContent() {
                         >
                             Open
                         </button>
-                        <div
-                            className="ctx-sub"
-                            onMouseEnter={() => setOpenSub("openwith")}
-                        >
-                            <button className="ctx-item ctx-has-sub">
-                                <span>Open With</span>
-                                <span className="ctx-arrow">›</span>
+                        {iconMenu.id === "folder" ? (
+                            <button
+                                className="ctx-item"
+                                onClick={closeMenu}
+                                onMouseEnter={() => setOpenSub(null)}
+                            >
+                                Paste Item
                             </button>
-                            {openSub === "openwith" && (
-                                <div className="ctx-menu ctx-submenu">
-                                    <button
-                                        className="ctx-item"
-                                        onClick={() => {
-                                            handleAppClick(iconMenu.id);
-                                            closeMenu();
-                                        }}
-                                    >
-                                        Preview
-                                    </button>
-                                    <button
-                                        className="ctx-item"
-                                        onClick={closeMenu}
-                                    >
-                                        App Store…
-                                    </button>
-                                </div>
-                            )}
-                        </div>
+                        ) : (
+                            <div
+                                className="ctx-sub"
+                                onMouseEnter={() => setOpenSub("openwith")}
+                            >
+                                <button className="ctx-item ctx-has-sub">
+                                    <span>Open With</span>
+                                    <span className="ctx-arrow">›</span>
+                                </button>
+                                {openSub === "openwith" && (
+                                    <div className="ctx-menu ctx-submenu">
+                                        <button
+                                            className="ctx-item"
+                                            onClick={() => {
+                                                handleAppClick(iconMenu.id);
+                                                closeMenu();
+                                            }}
+                                        >
+                                            Preview
+                                        </button>
+                                        <button
+                                            className="ctx-item"
+                                            onClick={closeMenu}
+                                        >
+                                            App Store…
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         <div className="ctx-divider" />
                         <button
                             className="ctx-item ctx-icon-row"
@@ -1027,9 +1037,52 @@ function DesktopContent() {
                             onMouseEnter={() => setOpenSub(null)}
                         >
                             <Tag className="ctx-glyph" size={15} />
-                            <span>Tags…</span>
+                            <span>
+                                {iconMenu.id === "folder"
+                                    ? "Customize Folder…"
+                                    : "Tags…"}
+                            </span>
                         </button>
                         <div className="ctx-divider" />
+                        {iconMenu.id === "folder" && (
+                            <div
+                                className="ctx-sub"
+                                onMouseEnter={() => setOpenSub("import")}
+                            >
+                                <button className="ctx-item ctx-has-sub ctx-icon-row">
+                                    <Smartphone
+                                        className="ctx-glyph"
+                                        size={15}
+                                    />
+                                    <span className="ctx-grow">
+                                        Import from iPhone or iPad
+                                    </span>
+                                    <span className="ctx-arrow">›</span>
+                                </button>
+                                {openSub === "import" && (
+                                    <div className="ctx-menu ctx-submenu">
+                                        <button
+                                            className="ctx-item"
+                                            onClick={closeMenu}
+                                        >
+                                            Take Photo
+                                        </button>
+                                        <button
+                                            className="ctx-item"
+                                            onClick={closeMenu}
+                                        >
+                                            Scan Documents
+                                        </button>
+                                        <button
+                                            className="ctx-item"
+                                            onClick={closeMenu}
+                                        >
+                                            Add Sketch
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         <div
                             className="ctx-sub"
                             onMouseEnter={() => setOpenSub("quick")}
@@ -1062,6 +1115,32 @@ function DesktopContent() {
                                 </div>
                             )}
                         </div>
+                        {iconMenu.id === "folder" && (
+                            <>
+                                <div className="ctx-divider" />
+                                <button
+                                    className="ctx-item"
+                                    onClick={closeMenu}
+                                    onMouseEnter={() => setOpenSub(null)}
+                                >
+                                    Folder Actions Setup…
+                                </button>
+                                <button
+                                    className="ctx-item"
+                                    onClick={closeMenu}
+                                    onMouseEnter={() => setOpenSub(null)}
+                                >
+                                    New Terminal at Folder
+                                </button>
+                                <button
+                                    className="ctx-item"
+                                    onClick={closeMenu}
+                                    onMouseEnter={() => setOpenSub(null)}
+                                >
+                                    New Terminal Tab at Folder
+                                </button>
+                            </>
+                        )}
                     </div>
                 </div>
             )}
