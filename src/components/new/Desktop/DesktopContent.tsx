@@ -376,7 +376,7 @@ function DesktopContent() {
         setOpenSub(null);
         handleSelect(id, false);
         const menuW = 300;
-        const menuH = id === "folder" ? 720 : 540;
+        const menuH = isFolderId(id) ? 720 : 540;
         const x = Math.max(
             8,
             Math.min(e.clientX, window.innerWidth - menuW - 8)
@@ -441,6 +441,28 @@ function DesktopContent() {
             )
             .map((app) => app.id);
         repositionDesktop(ordered);
+    };
+
+    const isFolderId = (id: string) =>
+        id === "folder" || id.startsWith("folder-");
+
+    const createFolder = () => {
+        setApps((prev) => {
+            const occupied = prev
+                .filter((app) => app.location === "desktop")
+                .map((app) => ({ ...app.position }));
+            const spot = findFreeDesktopSpot(occupied);
+            return [
+                ...prev,
+                {
+                    id: `folder-${Date.now()}`,
+                    iconSrc: "/folder.png",
+                    title: "untitled folder",
+                    position: spot,
+                    location: "desktop",
+                },
+            ];
+        });
     };
 
     const sortBy = (key: "name" | "kind" | "date") => {
@@ -654,7 +676,10 @@ function DesktopContent() {
                     >
                         <button
                             className="ctx-item"
-                            onClick={closeMenu}
+                            onClick={() => {
+                                createFolder();
+                                closeMenu();
+                            }}
                             onMouseEnter={() => setOpenSub(null)}
                         >
                             New Folder
@@ -896,7 +921,7 @@ function DesktopContent() {
                         >
                             Open
                         </button>
-                        {iconMenu.id === "folder" ? (
+                        {isFolderId(iconMenu.id) ? (
                             <button
                                 className="ctx-item"
                                 onClick={closeMenu}
@@ -1038,13 +1063,13 @@ function DesktopContent() {
                         >
                             <Tag className="ctx-glyph" size={15} />
                             <span>
-                                {iconMenu.id === "folder"
+                                {isFolderId(iconMenu.id)
                                     ? "Customize Folder…"
                                     : "Tags…"}
                             </span>
                         </button>
                         <div className="ctx-divider" />
-                        {iconMenu.id === "folder" && (
+                        {isFolderId(iconMenu.id) && (
                             <div
                                 className="ctx-sub"
                                 onMouseEnter={() => setOpenSub("import")}
@@ -1115,7 +1140,7 @@ function DesktopContent() {
                                 </div>
                             )}
                         </div>
-                        {iconMenu.id === "folder" && (
+                        {isFolderId(iconMenu.id) && (
                             <>
                                 <div className="ctx-divider" />
                                 <button
