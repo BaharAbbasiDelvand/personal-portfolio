@@ -3,8 +3,25 @@
 import { useState, useEffect } from "react";
 import "./header.css";
 
+const inputSources = [
+    { id: "ca", code: "CA", label: "Canadian" },
+    { id: "fr", code: "FR", label: "French" },
+    { id: "fa", code: "ف", label: "Persian – QWERTY" },
+];
+
 export default function PortfolioHeader() {
     const [currentTime, setCurrentTime] = useState("");
+    const [lang, setLang] = useState("ca");
+    const [langOpen, setLangOpen] = useState(false);
+
+    useEffect(() => {
+        if (!langOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setLangOpen(false);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [langOpen]);
 
     useEffect(() => {
         const updateTime = () => {
@@ -45,8 +62,47 @@ export default function PortfolioHeader() {
             </div>
 
             <div className="header-right">
-                <div className="status-item language">
-                    <span>US</span>
+                <div className="status-item language lang-wrap">
+                    <button
+                        type="button"
+                        className="lang-trigger"
+                        onClick={() => setLangOpen((v) => !v)}
+                    >
+                        <span>
+                            {inputSources.find((s) => s.id === lang)?.code}
+                        </span>
+                    </button>
+                    {langOpen && (
+                        <>
+                            <div
+                                className="lang-backdrop"
+                                onMouseDown={() => setLangOpen(false)}
+                            />
+                            <div className="lang-menu">
+                                {inputSources.map((source) => (
+                                    <button
+                                        key={source.id}
+                                        type="button"
+                                        className="lang-item"
+                                        onClick={() => {
+                                            setLang(source.id);
+                                            setLangOpen(false);
+                                        }}
+                                    >
+                                        <span className="lang-check">
+                                            {lang === source.id ? "✓" : ""}
+                                        </span>
+                                        <span className="lang-badge">
+                                            {source.code}
+                                        </span>
+                                        <span className="lang-label">
+                                            {source.label}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 <div className="status-item battery">
