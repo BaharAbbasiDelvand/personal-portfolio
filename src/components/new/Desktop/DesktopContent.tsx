@@ -471,6 +471,7 @@ function DesktopContent() {
     };
 
     const createFolder = () => {
+        const id = `folder-${Date.now()}`;
         setApps((prev) => {
             const occupied = prev
                 .filter((app) => app.location === "desktop")
@@ -479,7 +480,7 @@ function DesktopContent() {
             return [
                 ...prev,
                 {
-                    id: `folder-${Date.now()}`,
+                    id,
                     iconSrc: "/folder.png",
                     title: nextFolderName(prev),
                     position: spot,
@@ -487,6 +488,7 @@ function DesktopContent() {
                 },
             ];
         });
+        setRenamingId(id);
     };
 
     const sortBy = (key: "name" | "kind" | "date") => {
