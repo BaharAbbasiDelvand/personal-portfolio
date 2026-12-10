@@ -122,8 +122,13 @@ export const ProjectsFolder: React.FC<ProjectsFolderProps> = ({
     folders = [],
     focusToken,
 }) => {
+    const baseLocations: LocationDef[] = locations.map((location) => {
+        if (location.id === "desktop") return location;
+        const match = apps.find((app) => app.id === location.id);
+        return match ? { ...location, label: match.title } : location;
+    });
     const allLocations: LocationDef[] = [
-        ...locations,
+        ...baseLocations,
         ...folders.map((folder) => ({
             id: folder.id,
             label: folder.title,
