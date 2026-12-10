@@ -41,6 +41,24 @@
     color: white;
 }
 
+.apps-title-input {
+    font-size: 12px;
+    font-family: inherit;
+    text-align: center;
+    color: #1d1d1f;
+    background: #fff;
+    border: 1px solid #0a84ff;
+    border-radius: 3px;
+    outline: none;
+    padding: 0 3px;
+    width: 72px;
+    box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.35);
+}
+
+.app-container-folder .apps-title-input {
+    width: 88px;
+}
+
 .app-container {
     background-color: transparent;
 }

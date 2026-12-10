@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import "./apps.css";
 
@@ -13,6 +13,8 @@ interface AppsProps {
     variant?: "desktop" | "folder";
     onDropApp?: (draggedId: string) => void;
     onContextMenu?: (id: string, e: React.MouseEvent) => void;
+    renaming?: boolean;
+    onRenameCommit?: (id: string, title: string) => void;
 }
 
 const Apps: React.FC<AppsProps> = ({
@@ -26,7 +28,31 @@ const Apps: React.FC<AppsProps> = ({
     variant = "desktop",
     onDropApp,
     onContextMenu,
+    renaming = false,
+    onRenameCommit,
 }) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const cancelRef = useRef(false);
+
+    useEffect(() => {
+        if (renaming) {
+            const input = inputRef.current;
+            if (input) {
+                input.focus();
+                input.select();
+            }
+        }
+    }, [renaming]);
+
+    const commitRename = (value: string) => {
+        if (cancelRef.current) {
+            cancelRef.current = false;
+            onRenameCommit?.(id, title);
+            return;
+        }
+        const next = value.trim();
+        onRenameCommit?.(id, next.length > 0 ? next : title);
+    };
     const [{ isDragging }, dragRef] = useDrag(
         () => ({
             type: "APP_ICON",
@@ -110,7 +136,30 @@ const Apps: React.FC<AppsProps> = ({
                 onDoubleClick={onClick}
             >
                 <img src={iconSrc} alt={title} className="apps-icon" />
-                <div className="apps-title">{title}</div>
+                {renaming ? (
+                    <input
+                        ref={inputRef}
+                        className="apps-title apps-title-input"
+                        defaultValue={title}
+                        spellCheck={false}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                                e.preventDefault();
+                                inputRef.current?.blur();
+                            } else if (e.key === "Escape") {
+                                e.preventDefault();
+                                cancelRef.current = true;
+                                inputRef.current?.blur();
+                            }
+                        }}
+                        onBlur={(e) => commitRename(e.currentTarget.value)}
+                    />
+                ) : (
+                    <div className="apps-title">{title}</div>
+                )}
             </button>
         </div>
     );

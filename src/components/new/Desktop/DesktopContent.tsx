@@ -252,6 +252,14 @@ function DesktopContent() {
         id: string;
     } | null>(null);
     const [openSub, setOpenSub] = useState<string | null>(null);
+    const [renamingId, setRenamingId] = useState<string | null>(null);
+
+    const renameApp = (id: string, title: string) => {
+        setApps((prev) =>
+            prev.map((app) => (app.id === id ? { ...app, title } : app))
+        );
+        setRenamingId(null);
+    };
     const [marquee, setMarquee] = useState<{
         x: number;
         y: number;
@@ -576,6 +584,8 @@ function DesktopContent() {
                                     : undefined
                             }
                             onContextMenu={openIconMenu}
+                            renaming={renamingId === app.id}
+                            onRenameCommit={renameApp}
                         />
                     ))}
                 {marquee && (
@@ -1000,7 +1010,10 @@ function DesktopContent() {
                         </button>
                         <button
                             className="ctx-item"
-                            onClick={closeMenu}
+                            onClick={() => {
+                                setRenamingId(iconMenu.id);
+                                closeMenu();
+                            }}
                             onMouseEnter={() => setOpenSub(null)}
                         >
                             Rename
