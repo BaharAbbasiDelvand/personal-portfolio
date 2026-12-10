@@ -450,6 +450,18 @@ function DesktopContent() {
     const isFolderId = (id: string) =>
         id === "folder" || id.startsWith("folder-");
 
+    const nextFolderName = (existing: AppItem[]) => {
+        const taken = new Set(
+            existing
+                .filter((app) => app.id.startsWith("folder-"))
+                .map((app) => app.title)
+        );
+        if (!taken.has("untitled folder")) return "untitled folder";
+        let n = 1;
+        while (taken.has(`untitled folder ${n}`)) n += 1;
+        return `untitled folder ${n}`;
+    };
+
     const createFolder = () => {
         setApps((prev) => {
             const occupied = prev
@@ -461,7 +473,7 @@ function DesktopContent() {
                 {
                     id: `folder-${Date.now()}`,
                     iconSrc: "/folder.png",
-                    title: "untitled folder",
+                    title: nextFolderName(prev),
                     position: spot,
                     location: "desktop",
                 },
