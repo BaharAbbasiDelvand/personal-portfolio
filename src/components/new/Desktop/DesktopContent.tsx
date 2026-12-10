@@ -21,7 +21,7 @@ type AppItem = {
     iconSrc: string;
     title: string;
     position: { x: number; y: number };
-    location: "desktop" | "folder" | "trash";
+    location: string;
 };
 
 const snapToGrid = (x: number, y: number) => ({
@@ -58,6 +58,10 @@ function DesktopContent() {
         }
         if (id === "trash") {
             setFinderView("trash");
+            setOpenFolder(true);
+        }
+        if (id.startsWith("folder-")) {
+            setFinderView(id);
             setOpenFolder(true);
         }
         if (id === "GAIB") setOpenGaib(true);
@@ -554,6 +558,9 @@ function DesktopContent() {
                                     ? moveToFolder
                                     : app.id === "trash"
                                     ? moveToTrash
+                                    : app.id.startsWith("folder-")
+                                    ? (draggedId: string) =>
+                                          moveSelectedTo(draggedId, app.id)
                                     : undefined
                             }
                             onContextMenu={openIconMenu}
@@ -608,10 +615,10 @@ function DesktopContent() {
                         onOpenApp={handleAppClick}
                         onDropInView={moveToView}
                         onMoveTo={moveSelectedTo}
-                        focusToken={
-                            (focusTokens["folder"] ?? 0) +
-                            (focusTokens["trash"] ?? 0)
-                        }
+                        folders={apps
+                            .filter((app) => app.id.startsWith("folder-"))
+                            .map((app) => ({ id: app.id, title: app.title }))}
+                        focusToken={focusTokens[finderView]}
                     />
                 )}
                 {openGaib && (

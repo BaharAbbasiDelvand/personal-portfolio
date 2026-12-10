@@ -6,13 +6,13 @@ import { AppFrame } from "../app-frames/App-frames";
 import "./projectfolder.css";
 import Apps from "../Apps/Apps";
 
-export type FinderView = "desktop" | "folder" | "trash";
+export type FinderView = "desktop" | "folder" | "trash" | (string & {});
 
 type FinderApp = {
     id: string;
     iconSrc: string;
     title: string;
-    location: "desktop" | "folder" | "trash";
+    location: string;
 };
 
 type ProjectsFolderProps = {
@@ -24,6 +24,7 @@ type ProjectsFolderProps = {
     onOpenApp: (id: string) => void;
     onDropInView: (id: string) => void;
     onMoveTo: (id: string, location: FinderView) => void;
+    folders?: { id: string; title: string }[];
     focusToken?: number;
 };
 
@@ -77,7 +78,7 @@ const FinderLocationItem: React.FC<{
     );
 };
 
-const emptyText: Record<FinderView, { title: string; text: string }> = {
+const emptyText: Record<string, { title: string; text: string }> = {
     desktop: {
         title: "Nothing on the desktop",
         text: "Desktop apps will show up here.",
@@ -92,11 +93,21 @@ const emptyText: Record<FinderView, { title: string; text: string }> = {
     },
 };
 
+const emptyFallback = {
+    title: "This folder is empty",
+    text: "Drag any app onto this folder to add it here.",
+};
+
 const appsIn = (apps: FinderApp[], view: FinderView) =>
     apps.filter(
         (app) =>
             app.location === view &&
-            !(view === "desktop" && (app.id === "folder" || app.id === "trash"))
+            !(
+                view === "desktop" &&
+                (app.id === "folder" ||
+                    app.id === "trash" ||
+                    app.id.startsWith("folder-"))
+            )
     );
 
 export const ProjectsFolder: React.FC<ProjectsFolderProps> = ({
@@ -108,11 +119,22 @@ export const ProjectsFolder: React.FC<ProjectsFolderProps> = ({
     onOpenApp,
     onDropInView,
     onMoveTo,
+    folders = [],
     focusToken,
 }) => {
+    const allLocations: LocationDef[] = [
+        ...locations,
+        ...folders.map((folder) => ({
+            id: folder.id,
+            label: folder.title,
+            icon: Folder,
+        })),
+    ];
     const current = appsIn(apps, view);
     const activeLabel =
-        locations.find((location) => location.id === view)?.label ?? "Projects";
+        allLocations.find((location) => location.id === view)?.label ??
+        "Projects";
+    const empty = emptyText[view] ?? emptyFallback;
 
     const [{ isOver }, dropRef] = useDrop(
         () => ({
@@ -139,7 +161,7 @@ export const ProjectsFolder: React.FC<ProjectsFolderProps> = ({
             <div className="finder-layout">
                 <aside className="finder-sidebar">
                     <p className="finder-sidebar-head">Locations</p>
-                    {locations.map((location) => (
+                    {allLocations.map((location) => (
                         <FinderLocationItem
                             key={location.id}
                             location={location}
@@ -157,12 +179,8 @@ export const ProjectsFolder: React.FC<ProjectsFolderProps> = ({
                 >
                     {current.length === 0 ? (
                         <div className="finder-empty">
-                            <p className="finder-empty-title">
-                                {emptyText[view].title}
-                            </p>
-                            <p className="finder-empty-text">
-                                {emptyText[view].text}
-                            </p>
+                            <p className="finder-empty-title">{empty.title}</p>
+                            <p className="finder-empty-text">{empty.text}</p>
                         </div>
                     ) : (
                         <div className="finder-grid">
